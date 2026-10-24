@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUserById, getWeek, getWeekGames, getUserPickForWeek, insertPick, hasDoubleDownElsewhere, type Game } from "@/lib/db";
+import { checkRateLimit, clientIp, PICK_PIN_FAILURES } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
   const body = await req.json();
@@ -25,6 +26,24 @@ export async function POST(req: Request) {
 
   const user = await getUserById(userId);
   if (!user || user.pin !== pin) {
+    // Only a rejected PIN is charged to the budget, and the limiter sits
+    // here rather than above the lookup so a correct PIN never meets it:
+    // this endpoint takes the same shared PIN as /api/login and capping
+    // guesses there alone would just move a brute-force one endpoint to the
+    // left, but a pick is submitted against a hard Sunday deadline and
+    // whoever misses it eats the punitive auto-pick. Nobody who knows the
+    // PIN can be locked out of locking one in.
+    const { allowed, retryAfterSeconds } = await checkRateLimit(
+      `picks:${clientIp(req)}`,
+      PICK_PIN_FAILURES
+    );
+    if (!allowed) {
+      const minutes = Math.ceil(retryAfterSeconds / 60);
+      return NextResponse.json(
+        { error: `Too many attempts — try again in ${minutes} minute${minutes === 1 ? "" : "s"}.` },
+        { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } }
+      );
+    }
     return NextResponse.json({ error: "Name/PIN didn't match." }, { status: 401 });
   }
 

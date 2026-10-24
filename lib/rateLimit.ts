@@ -35,6 +35,19 @@ export const CHECK_LINE_REQUESTS: Limit = { limit: 20, windowSeconds: 5 * 60 };
  */
 export const ODDS_FETCH_BUDGET: Limit = { limit: 20, windowSeconds: 24 * 60 * 60 };
 
+/**
+ * Failed PIN checks on /api/picks, per client IP.
+ *
+ * /api/picks takes the same shared PIN as /api/login, so limiting login
+ * alone just moves a brute-force one endpoint to the left. Only *failures*
+ * are counted, and the limiter is consulted only once a PIN has already been
+ * rejected — which matters more here than it does on login, because a pick
+ * is submitted against a hard Sunday deadline and whoever misses it eats the
+ * punitive auto-pick. A correct PIN never reaches the limiter at all, so
+ * this can't turn away someone who knows it however full the bucket is.
+ */
+export const PICK_PIN_FAILURES: Limit = { limit: 10, windowSeconds: 10 * 60 };
+
 export type RateLimitResult = { allowed: boolean; retryAfterSeconds: number };
 
 export async function checkRateLimit(key: string, { limit, windowSeconds }: Limit): Promise<RateLimitResult> {
