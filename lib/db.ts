@@ -423,3 +423,16 @@ export async function pruneRateLimits(): Promise<number> {
   );
   return rowCount ?? 0;
 }
+
+/**
+ * Rename a pool member. Picks reference users by id, so history, points and
+ * PIN carry over untouched. Returns the renamed row, or null if no user has
+ * the `from` name. Throws on a unique-name conflict (pg code 23505).
+ */
+export async function renameUser(from: string, to: string): Promise<PoolMember | null> {
+  const { rows } = await pool.query<PoolMember>(
+    `update users set name = $2 where name = $1 returning id, name`,
+    [from, to]
+  );
+  return rows[0] ?? null;
+}
