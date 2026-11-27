@@ -17,7 +17,7 @@ const NAMES = [
   "Bart",
   "Kyle",
   "White Kyle",
-  "Max",
+  "Mortal Retard",
   "Caleb",
   "Glass",
   "Neek",
