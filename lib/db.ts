@@ -297,21 +297,30 @@ export async function insertAutoPick(params: {
  * Each auto-pick also surfaces as `auto_pick_count` for a skull-per-miss
  * indicator. `is_champion`/`is_last` are only true when that position is
  * held outright — a full tie through all three tiebreakers suppresses both.
+ *
+ * The `*_excl_auto` counts, `auto_losses` and `last_rank` feed the /losers
+ * board, which ranks by exactly the last-place math above and splits
+ * losses into "legit" (picks you made) vs auto (missed deadlines).
  */
-export async function getStandings(): Promise<
-  {
-    id: number;
-    name: string;
-    wins: number;
-    losses: number;
-    pushes: number;
-    double_down_spent: boolean;
-    auto_pick_count: number;
-    rank: number;
-    is_champion: boolean;
-    is_last: boolean;
-  }[]
-> {
+export type StandingsRow = {
+  id: number;
+  name: string;
+  wins: number;
+  losses: number;
+  pushes: number;
+  double_down_spent: boolean;
+  auto_pick_count: number;
+  rank: number;
+  is_champion: boolean;
+  is_last: boolean;
+  wins_excl_auto: number;
+  losses_excl_auto: number;
+  pushes_excl_auto: number;
+  auto_losses: number;
+  last_rank: number;
+};
+
+export async function getStandings(): Promise<StandingsRow[]> {
   const { rows } = await pool.query(
     `with agg as (
        select u.id, u.name,
@@ -322,7 +331,8 @@ export async function getStandings(): Promise<
          coalesce(sum(case when p.is_auto_pick then 1 else 0 end),0)::int as auto_pick_count,
          coalesce(sum(case when p.result='win'  and not p.is_auto_pick then (case when p.is_double_down then 2 else 1 end) else 0 end),0)::int as wins_excl_auto,
          coalesce(sum(case when p.result='loss' and not p.is_auto_pick then (case when p.is_double_down then 2 else 1 end) else 0 end),0)::int as losses_excl_auto,
-         coalesce(sum(case when p.result='push' and not p.is_auto_pick then (case when p.is_double_down then 2 else 1 end) else 0 end),0)::int as pushes_excl_auto
+         coalesce(sum(case when p.result='push' and not p.is_auto_pick then (case when p.is_double_down then 2 else 1 end) else 0 end),0)::int as pushes_excl_auto,
+         coalesce(sum(case when p.result='loss' and p.is_auto_pick then 1 else 0 end),0)::int as auto_losses
        from users u
        left join picks p on p.user_id = u.id and p.result is not null
        group by u.id, u.name
@@ -334,6 +344,7 @@ export async function getStandings(): Promise<
        from agg
      )
      select id, name, wins, losses, pushes, double_down_spent, auto_pick_count, rank,
+       wins_excl_auto, losses_excl_auto, pushes_excl_auto, auto_losses, last_rank::int,
        (rank = 1 and (select count(*) from ranked r2 where r2.rank = 1) = 1) as is_champion,
        (last_rank = 1 and (select count(*) from ranked r2 where r2.last_rank = 1) = 1) as is_last
      from ranked

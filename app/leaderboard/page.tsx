@@ -37,6 +37,9 @@ export default function LeaderboardPage() {
           <h1 className="font-display text-2xl font-semibold">Standings</h1>
         </div>
         <div className="flex gap-3 text-xs shrink-0 sm:gap-4 sm:text-sm">
+          <a href="/losers" className="text-mute hover:text-ink transition whitespace-nowrap">
+            Losers
+          </a>
           <a href="/history" className="text-mute hover:text-ink transition whitespace-nowrap">
             Lock Log
           </a>

@@ -68,6 +68,9 @@ export default function HistoryPage() {
           <a href="/leaderboard" className="text-mute hover:text-ink transition whitespace-nowrap">
             Leaderboard
           </a>
+          <a href="/losers" className="text-mute hover:text-ink transition whitespace-nowrap">
+            Losers
+          </a>
           <a href="/" className="text-mute hover:text-ink transition whitespace-nowrap">
             This week
           </a>

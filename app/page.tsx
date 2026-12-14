@@ -163,6 +163,9 @@ export default function HomePage() {
           <a href="/leaderboard" className="text-mute hover:text-ink transition whitespace-nowrap">
             Leaderboard
           </a>
+          <a href="/losers" className="text-mute hover:text-ink transition whitespace-nowrap">
+            Losers
+          </a>
           <a href="/history" className="text-mute hover:text-ink transition whitespace-nowrap">
             Lock Log
           </a>
@@ -193,6 +196,9 @@ export default function HomePage() {
         <div className="flex gap-3 text-xs shrink-0 sm:gap-4 sm:text-sm">
           <a href="/leaderboard" className="text-mute hover:text-ink transition whitespace-nowrap">
             Leaderboard
+          </a>
+          <a href="/losers" className="text-mute hover:text-ink transition whitespace-nowrap">
+            Losers
           </a>
           <a href="/history" className="text-mute hover:text-ink transition whitespace-nowrap">
             Lock Log
@@ -339,6 +345,9 @@ export default function HomePage() {
         <div className="flex gap-3 text-xs shrink-0 sm:gap-4 sm:text-sm">
           <a href="/leaderboard" className="text-mute hover:text-ink transition whitespace-nowrap">
             Leaderboard
+          </a>
+          <a href="/losers" className="text-mute hover:text-ink transition whitespace-nowrap">
+            Losers
           </a>
           <a href="/history" className="text-mute hover:text-ink transition whitespace-nowrap">
             Lock Log
@@ -833,6 +842,7 @@ const PATRIOTS = "New England Patriots";
 const LIONS = "Detroit Lions";
 const BRONCOS = "Denver Broncos";
 const BEARS = "Chicago Bears";
+const RAMS = "Los Angeles Rams";
 
 /**
  * Swaps the usual "No changes once submitted." footnote for a bit of
@@ -865,6 +875,7 @@ function pickCommentary(
   if (backed === BRONCOS) return "Don't forget to wake up Bart for this.";
   if (isFirstGame) return "Fortune favors the bold.";
   if (backed === BEARS) return "Mmmmmm zesty!";
+  if (backed === RAMS) return "Get some grass for Ram the Ram's fan.";
 
   return "No changes once submitted.";
 }
